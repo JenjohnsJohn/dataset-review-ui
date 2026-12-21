@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dataset review</title>
+<style>
+*{box-sizing:border-box}body{font:17px/1.5 system-ui;color:#162d38;background:#f6f7f3;margin:7vh auto;padding:0 20px;max-width:760px}
+h1{font-size:clamp(2rem,7vw,3rem);letter-spacing:-.05em;margin:0}small{color:#246550;letter-spacing:.1em}
+article{background:white;border:1px solid #d5dfd9;padding:18px;margin:12px 0;border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+select,button{padding:10px 16px;font:inherit;border:1px solid #c1d3cb;border-radius:8px;background:white;color:inherit}
+button{color:white;background:#165842;cursor:pointer}progress{width:100%;accent-color:#165842}
+</style>
+<main><small>LABEL QUALITY / 01</small><h1>Review suggestions</h1>
+<p>Check whether each label fits the message. Export your work before leaving.</p>
+<progress max="3" value="0" aria-label="Reviewed"></progress>
+<div id="items"></div><p role="status"></p><button>Export JSON</button></main>
+<script src="review.js"></script>
+<script>
+const update = () => {
+  const count = reviewed(rows)
+  document.querySelector("progress").value = count
+  document.querySelector("[role=status]").textContent = count+" of "+rows.length+" reviewed"
+}
+for(const row of rows){
+  const card = document.createElement("article")
+  const label = document.createElement("label")
+  label.htmlFor = "row"+row.id
+  label.textContent = row.text+" · "+row.label
+  const select = document.createElement("select")
+  select.id = label.htmlFor
+  for(const item of ["Pending","Accept","Reject"]) select.add(new Option(item,item))
+  select.onchange=()=>{row.decision=select.value;update()}
+  card.append(label,select)
+  document.getElementById("items").append(card)
+}
+update()
+document.querySelector("button").onclick = () => {
+  const link=document.createElement("a")
+  link.href=URL.createObjectURL(new Blob([serialize(rows)],{type:"application/json"}))
+  link.download="decisions.json"
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+}
+</script></html>
